@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>GymTracker Pro</title>
+<title>Next Gym — Track. Train. Transform.</title>
+<meta name="description" content="Next Gym — l'app moderne pour suivre tes entraînements, créer tes séances avec une IA coach et battre tes records.">
+<meta name="theme-color" content="#0d0d14">
+<meta property="og:title" content="Next Gym">
+<meta property="og:description" content="Track. Train. Transform. — Ton coach IA dans la poche.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 :root {
@@ -766,6 +773,60 @@ textarea.input { resize: none; font-family: inherit; min-height: 80px; }
   color: var(--text-muted); margin-bottom: 10px;
 }
 
+/* ─── SAVED CUSTOM PLANS ─── */
+.saved-plan-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; margin-bottom: 10px; transition: all .18s; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.saved-plan-card:active { transform: scale(.985); }
+.saved-plan-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+}
+.saved-plan-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.saved-plan-name { font-size: 15px; font-weight: 800; flex: 1; line-height: 1.2; }
+.saved-plan-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.saved-plan-act-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--text-muted); transition: all .15s;
+}
+.saved-plan-act-btn:hover { color: var(--text); border-color: var(--accent); }
+.saved-plan-act-btn.danger:hover { color: var(--danger); border-color: rgba(248,113,113,.4); }
+.saved-plan-meta {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 11px;
+}
+.saved-plan-meta-chip {
+  background: var(--surface2); padding: 3px 9px; border-radius: 20px;
+  font-weight: 600; font-size: 11px;
+}
+.saved-plan-muscles {
+  display: flex; gap: 4px; margin-bottom: 11px; flex-wrap: wrap;
+}
+.saved-plan-muscle-dot {
+  width: 22px; height: 22px; border-radius: 7px; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 12px;
+}
+.saved-plan-launch-btn {
+  width: 100%; padding: 9px; border-radius: 10px; border: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #0d0d14; font-weight: 800; font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all .15s;
+}
+.saved-plan-launch-btn:active { transform: scale(.97); }
+.saved-plans-empty {
+  font-size: 12px; color: var(--text-muted); padding: 14px;
+  text-align: center; font-style: italic;
+}
+.saved-plans-section { margin-bottom: 20px; }
+.saved-plans-section-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+}
+
 /* ─── WEEKLY GOAL BAR ─── */
 .goal-bar-wrap {
   background: var(--surface); border: 1px solid var(--border);
@@ -1283,6 +1344,16 @@ body.light .set-input, body.light .set-check { background: var(--surface2); }
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:20px;height:20px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         <span data-i18n="dash.new_session">Nouvelle séance</span>
       </button>
+
+      <!-- Saved custom plans (only shown if any exist) -->
+      <div id="saved-plans-start" class="saved-plans-section" style="margin-top:18px;display:none">
+        <div class="saved-plans-section-header">
+          <div class="card-title" style="margin-bottom:0">⭐ MES SÉANCES ENREGISTRÉES</div>
+          <span style="font-size:11px;color:var(--text-muted)" id="saved-plans-count-start"></span>
+        </div>
+        <div id="saved-plans-list-start"></div>
+      </div>
+
       <div style="margin-top:16px" id="workout-templates-section">
         <div class="card-title" data-i18n="workout.quick">MODÈLES RAPIDES</div>
         <div id="workout-templates"></div>
@@ -1291,6 +1362,16 @@ body.light .set-input, body.light .set-check { background: var(--surface2); }
 
     <!-- Tab: Ma séance (custom builder) -->
     <div id="seance-tab-build" style="display:none">
+      <!-- Saved plans (only shown if any exist) -->
+      <div id="saved-plans-build" class="saved-plans-section" style="display:none">
+        <div class="saved-plans-section-header">
+          <div class="card-title" style="margin-bottom:0">⭐ MES SÉANCES ENREGISTRÉES</div>
+          <span style="font-size:11px;color:var(--text-muted)" id="saved-plans-count-build"></span>
+        </div>
+        <div id="saved-plans-list-build"></div>
+      </div>
+
+      <div class="builder-section-label" id="builder-new-label">Créer une nouvelle séance</div>
       <input class="custom-plan-name" id="custom-plan-name" type="text"
              placeholder="Nom de ta séance… (ex: Push, Pull, Jambes)"
              oninput="customPlanState.name=this.value">
@@ -1308,10 +1389,16 @@ body.light .set-input, body.light .set-check { background: var(--surface2); }
 
       <div id="custom-ex-list" class="custom-ex-list"></div>
 
-      <button class="btn btn-primary" onclick="launchCustomPlan()" id="custom-launch-btn" style="display:none">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        Lancer la séance
-      </button>
+      <div id="custom-action-buttons" style="display:none;flex-direction:column;gap:8px">
+        <button class="btn btn-primary" onclick="launchCustomPlan()" id="custom-launch-btn">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Sauvegarder &amp; lancer
+        </button>
+        <button class="btn btn-secondary" onclick="saveCustomPlanOnly()" id="custom-save-btn">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          Enregistrer seulement
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1627,7 +1714,7 @@ body.light .set-input, body.light .set-check { background: var(--surface2); }
     <div class="settings-section-title" data-i18n="settings.about">À PROPOS</div>
     <div style="padding:20px 16px;text-align:center">
       <div class="about-app-icon">🏋️</div>
-      <div style="font-size:20px;font-weight:800;margin-bottom:4px">GymTracker Pro</div>
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px">Next Gym</div>
       <div style="color:var(--text-muted);font-size:13px" data-i18n="settings.version">Version 1.0.0</div>
       <div style="color:var(--text-soft);font-size:13px;margin-top:10px;line-height:1.5" data-i18n="settings.about_desc">Votre coach personnel de poche. Suivez vos performances, battez vos records.</div>
       <div style="display:flex;justify-content:center;gap:16px;margin-top:14px">
@@ -1930,7 +2017,7 @@ const TRANSLATIONS = {
     'ex.e60':'Hip thrust','ex.e61':'Squat sumo','ex.e62':'Donkey kick',
     'ex.e70':'Crunch','ex.e71':'Planche','ex.e72':'Relevé de jambes','ex.e73':'Russian twist','ex.e74':'Ab wheel',
     'ex.e80':'Mollets debout','ex.e81':'Mollets assis',
-    'share.title':'Mon profil GymTracker','share.footer':'Suivez vos performances avec GymTracker Pro',
+    'share.title':'Mon profil Next Gym','share.footer':'Suivez vos performances avec Next Gym',
     'share.level':'NIVEAU {n} · {name}','share.years':'{n} an{s} d\'entraînement','share.months_count':'{n} mois d\'entraînement','share.days_count':'{n} jour{s} d\'entraînement',
     'share.sessions':'SÉANCES','share.trophies':'TROPHÉES','share.streak':'STREAK','share.volume':'VOLUME',
     'share.fav':'⭐  EXERCICE PRÉFÉRÉ','share.trophy_count':'🏆  {n} TROPHÉE{s} DÉBLOQUÉ{s}',
@@ -2039,7 +2126,7 @@ const TRANSLATIONS = {
     'ex.e60':'Hip Thrust','ex.e61':'Sumo Squat','ex.e62':'Donkey Kick',
     'ex.e70':'Crunch','ex.e71':'Plank','ex.e72':'Leg Raise','ex.e73':'Russian Twist','ex.e74':'Ab Wheel',
     'ex.e80':'Standing Calf Raise','ex.e81':'Seated Calf Raise',
-    'share.title':'My GymTracker profile','share.footer':'Track your performance with GymTracker Pro',
+    'share.title':'My Next Gym profile','share.footer':'Track your performance with Next Gym',
     'share.level':'LEVEL {n} · {name}','share.years':'{n} year{s} training','share.months_count':'{n} months training','share.days_count':'{n} day{s} training',
     'share.sessions':'SESSIONS','share.trophies':'TROPHIES','share.streak':'STREAK','share.volume':'VOLUME',
     'share.fav':'⭐  FAVORITE EXERCISE','share.trophy_count':'🏆  {n} TROPH{Y} UNLOCKED',
@@ -2148,7 +2235,7 @@ const TRANSLATIONS = {
     'ex.e60':'Hip thrust','ex.e61':'Sentadilla sumo','ex.e62':'Patada de glúteo',
     'ex.e70':'Crunch','ex.e71':'Plancha','ex.e72':'Elevación de piernas','ex.e73':'Russian twist','ex.e74':'Rueda abdominal',
     'ex.e80':'Gemelos de pie','ex.e81':'Gemelos sentado',
-    'share.title':'Mi perfil GymTracker','share.footer':'Sigue tu rendimiento con GymTracker Pro',
+    'share.title':'Mi perfil Next Gym','share.footer':'Sigue tu rendimiento con Next Gym',
     'share.level':'NIVEL {n} · {name}','share.years':'{n} año{s} entrenando','share.months_count':'{n} meses entrenando','share.days_count':'{n} día{s} entrenando',
     'share.sessions':'SESIONES','share.trophies':'TROFEOS','share.streak':'RACHA','share.volume':'VOLUMEN',
     'share.fav':'⭐  EJERCICIO FAVORITO','share.trophy_count':'🏆  {n} TROFEO{S} DESBLOQUEADO{S}',
@@ -2257,7 +2344,7 @@ const TRANSLATIONS = {
     'ex.e60':'Hip Thrust','ex.e61':'Sumo-Kniebeuge','ex.e62':'Donkey Kick',
     'ex.e70':'Crunch','ex.e71':'Plank','ex.e72':'Beinheben','ex.e73':'Russian Twist','ex.e74':'Ab Wheel',
     'ex.e80':'Wadenheben stehend','ex.e81':'Wadenheben sitzend',
-    'share.title':'Mein GymTracker-Profil','share.footer':'Verfolge deine Leistung mit GymTracker Pro',
+    'share.title':'Mein Next Gym Profil','share.footer':'Verfolge deine Leistung mit Next Gym',
     'share.level':'STUFE {n} · {name}','share.years':'{n} Jahr{s} Training','share.months_count':'{n} Monate Training','share.days_count':'{n} Tag{s} Training',
     'share.sessions':'TRAININGS','share.trophies':'TROPHÄEN','share.streak':'SERIE','share.volume':'VOLUMEN',
     'share.fav':'⭐  LIEBLINGSÜBUNG','share.trophy_count':'🏆  {n} TROPHÄE{N} FREIGESCHALTET',
@@ -2366,7 +2453,7 @@ const TRANSLATIONS = {
     'ex.e60':'Hip thrust','ex.e61':'Squat sumo','ex.e62':'Donkey kick',
     'ex.e70':'Crunch','ex.e71':'Plank','ex.e72':'Sollevamento gambe','ex.e73':'Russian twist','ex.e74':'Ab wheel',
     'ex.e80':'Polpacci in piedi','ex.e81':'Polpacci seduto',
-    'share.title':'Il mio profilo GymTracker','share.footer':'Segui le tue prestazioni con GymTracker Pro',
+    'share.title':'Il mio profilo Next Gym','share.footer':'Segui le tue prestazioni con Next Gym',
     'share.level':'LIVELLO {n} · {name}','share.years':'{n} ann{i} di allenamento','share.months_count':'{n} mesi di allenamento','share.days_count':'{n} giorn{i} di allenamento',
     'share.sessions':'SESSIONI','share.trophies':'TROFEI','share.streak':'SERIE','share.volume':'VOLUME',
     'share.fav':'⭐  ESERCIZIO PREFERITO','share.trophy_count':'🏆  {n} TROFE{O} SBLOCCAT{O}',
@@ -2475,7 +2562,7 @@ const TRANSLATIONS = {
     'ex.e60':'Hip thrust','ex.e61':'Agachamento sumô','ex.e62':'Coice de glúteo',
     'ex.e70':'Abdominal','ex.e71':'Prancha','ex.e72':'Elevação de pernas','ex.e73':'Russian twist','ex.e74':'Roda abdominal',
     'ex.e80':'Panturrilha em pé','ex.e81':'Panturrilha sentado',
-    'share.title':'O meu perfil GymTracker','share.footer':'Acompanhe o seu desempenho com GymTracker Pro',
+    'share.title':'O meu perfil Next Gym','share.footer':'Acompanhe o seu desempenho com Next Gym',
     'share.level':'NÍVEL {n} · {name}','share.years':'{n} ano{s} de treino','share.months_count':'{n} meses de treino','share.days_count':'{n} dia{s} de treino',
     'share.sessions':'SESSÕES','share.trophies':'TROFÉUS','share.streak':'SÉRIE','share.volume':'VOLUME',
     'share.fav':'⭐  EXERCÍCIO FAVORITO','share.trophy_count':'🏆  {n} TROFÉU{S} DESBLOQUEADO{S}',
@@ -2584,7 +2671,7 @@ const TRANSLATIONS = {
     'ex.e60':'臀冲','ex.e61':'相扑深蹲','ex.e62':'驴踢',
     'ex.e70':'卷腹','ex.e71':'平板支撑','ex.e72':'举腿','ex.e73':'俄罗斯转体','ex.e74':'腹肌轮',
     'ex.e80':'站姿提踵','ex.e81':'坐姿提踵',
-    'share.title':'我的 GymTracker 资料','share.footer':'用 GymTracker Pro 追踪你的表现',
+    'share.title':'我的 Next Gym 资料','share.footer':'用 Next Gym 追踪你的表现',
     'share.level':'等级 {n} · {name}','share.years':'训练 {n} 年','share.months_count':'训练 {n} 个月','share.days_count':'训练 {n} 天',
     'share.sessions':'训练','share.trophies':'奖杯','share.streak':'连续','share.volume':'总量',
     'share.fav':'⭐  最爱练习','share.trophy_count':'🏆  解锁 {n} 个奖杯',
@@ -2693,7 +2780,7 @@ const TRANSLATIONS = {
     'ex.e60':'ヒップスラスト','ex.e61':'スモウスクワット','ex.e62':'ドンキーキック',
     'ex.e70':'クランチ','ex.e71':'プランク','ex.e72':'レッグレイズ','ex.e73':'ロシアンツイスト','ex.e74':'アブローラー',
     'ex.e80':'スタンディングカーフレイズ','ex.e81':'シーテッドカーフレイズ',
-    'share.title':'マイ GymTracker プロフィール','share.footer':'GymTracker Pro でパフォーマンスを追跡',
+    'share.title':'マイ Next Gym プロフィール','share.footer':'Next Gym でパフォーマンスを追跡',
     'share.level':'レベル {n} · {name}','share.years':'トレーニング {n} 年','share.months_count':'トレーニング {n} ヶ月','share.days_count':'トレーニング {n} 日',
     'share.sessions':'セッション','share.trophies':'トロフィー','share.streak':'連続','share.volume':'ボリューム',
     'share.fav':'⭐  お気に入り種目','share.trophy_count':'🏆  {n} トロフィー獲得',
@@ -2848,6 +2935,7 @@ const DB = {
   weights()   { return this.get('weights', []); },
   trophies()  { return this.get('trophies', []); },
   prs()       { return this.get('prs', []); },
+  customPlans() { return this.get('customPlans', []); },
   profile()   { return this.get('profile', { avatar: '💪', name: 'Athlète', bio: '', startDate: '', favExerciseId: '' }); },
   settings()  { return this.get('settings', { theme: 'dark', units: 'kg', goalPerWeek: 3, goalWeight: null, reminder: false, reminderTime: '08:00', sounds: true }); },
 };
@@ -3223,6 +3311,8 @@ function renderWorkoutPage() {
     document.getElementById('workout-no-active').style.display = 'block';
     document.getElementById('workout-active').style.display = 'none';
     renderTemplates();
+    renderSavedPlans();
+    renderCustomExList();
   }
 }
 
@@ -3270,6 +3360,7 @@ function switchSeanceTab(tab, btn) {
   document.getElementById('seance-tab-build').style.display = tab === 'build' ? '' : 'none';
   document.querySelectorAll('.seance-tab').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  renderSavedPlans();
   if (tab === 'start') renderTemplates();
   if (tab === 'build') renderCustomExList();
 }
@@ -3434,6 +3525,8 @@ function updateExParam(idx, param, val) {
 function renderCustomExList() {
   const el = document.getElementById('custom-ex-list');
   const launchBtn = document.getElementById('custom-launch-btn');
+  const saveBtn = document.getElementById('custom-save-btn');
+  const actions = document.getElementById('custom-action-buttons');
   if (!el) return;
   const exs = customPlanState.exercises;
 
@@ -3443,7 +3536,7 @@ function renderCustomExList() {
       <div style="font-weight:700;margin-bottom:4px">Ta séance est vide</div>
       <div>Recherche un exercice ci-dessus ou tape<br>son nom pour qu'on l'analyse pour toi</div>
     </div>`;
-    launchBtn.style.display = 'none';
+    if (actions) actions.style.display = 'none';
     return;
   }
 
@@ -3479,7 +3572,113 @@ function renderCustomExList() {
     </div>`;
   }).join('');
 
-  launchBtn.style.display = 'flex';
+  if (actions) actions.style.display = 'flex';
+
+  // Update launch + save button labels
+  if (editingPlanId) {
+    launchBtn.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Mettre à jour &amp; lancer`;
+    if (saveBtn) saveBtn.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg> Enregistrer les modifications`;
+  } else {
+    launchBtn.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Sauvegarder &amp; lancer`;
+    if (saveBtn) saveBtn.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg> Enregistrer seulement`;
+  }
+
+  // Show/hide cancel-edit hint
+  let cancelHint = document.getElementById('cancel-edit-hint');
+  if (editingPlanId) {
+    if (!cancelHint) {
+      cancelHint = document.createElement('button');
+      cancelHint.id = 'cancel-edit-hint';
+      cancelHint.style.cssText = 'background:none;border:none;color:var(--text-muted);font-size:12px;text-decoration:underline;cursor:pointer;margin-top:8px;display:block;width:100%;text-align:center';
+      cancelHint.onclick = cancelEditMode;
+      cancelHint.textContent = '✕ Annuler la modification — créer une nouvelle séance';
+      actions.parentNode.insertBefore(cancelHint, actions.nextSibling);
+    }
+    cancelHint.style.display = 'block';
+  } else if (cancelHint) {
+    cancelHint.style.display = 'none';
+  }
+}
+
+// Track which saved plan is being edited (null if creating a new one)
+let editingPlanId = null;
+
+function saveCustomPlanOnly() {
+  const exs = customPlanState.exercises;
+  if (!exs.length) { showToast('Ajoute au moins un exercice !'); return; }
+  const name = customPlanState.name.trim() || 'Ma séance';
+
+  // Persist any new custom exercises into the DB so future launches find them
+  const dbExercises = DB.exercises();
+  exs.filter(ex => ex.isNew && !ex.dbId).forEach(ex => {
+    const alreadyExists = dbExercises.some(e =>
+      exerciseName(e).toLowerCase() === ex.name.toLowerCase()
+    );
+    if (!alreadyExists) {
+      const newId = 'custom_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+      dbExercises.push({ id: newId, name: ex.name, muscleId: ex.muscleId, custom: true });
+      ex.dbId = newId;
+    }
+  });
+  DB.set('exercises', dbExercises);
+
+  // Save the plan as a reusable template (without incrementing usage)
+  _saveCustomPlanNoUsage(name, exs);
+
+  // Reset builder & return to start tab so the saved plan card is visible
+  const wasEditing = !!editingPlanId;
+  customPlanState.name = '';
+  customPlanState.exercises = [];
+  editingPlanId = null;
+  const nameInput = document.getElementById('custom-plan-name');
+  if (nameInput) nameInput.value = '';
+  const label = document.getElementById('builder-new-label');
+  if (label) label.textContent = 'Créer une nouvelle séance';
+
+  renderCustomExList();
+  renderSavedPlans();
+  // Switch to the Start tab so user sees the saved card
+  const startBtn = document.getElementById('tab-btn-start');
+  if (startBtn) switchSeanceTab('start', startBtn);
+
+  showToast(wasEditing ? '✅ Séance "' + name + '" modifiée !' : '💾 Séance "' + name + '" enregistrée !');
+}
+
+// Save plan without bumping the usage counter (for "save only")
+function _saveCustomPlanNoUsage(name, exercises) {
+  const plans = DB.customPlans();
+  const now = Date.now();
+
+  if (editingPlanId) {
+    const idx = plans.findIndex(p => p.id === editingPlanId);
+    if (idx !== -1) {
+      plans[idx].name = name;
+      plans[idx].exercises = exercises.map(_cleanExForSave);
+      plans[idx].updatedAt = now;
+      DB.set('customPlans', plans);
+      return plans[idx].id;
+    }
+  }
+
+  const existing = plans.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    existing.exercises = exercises.map(_cleanExForSave);
+    existing.updatedAt = now;
+    DB.set('customPlans', plans);
+    return existing.id;
+  }
+
+  const newPlan = {
+    id: 'plan_' + now + '_' + Math.random().toString(36).substr(2, 5),
+    name,
+    exercises: exercises.map(_cleanExForSave),
+    createdAt: now,
+    lastUsed: 0,
+    usageCount: 0,
+  };
+  plans.push(newPlan);
+  DB.set('customPlans', plans);
+  return newPlan.id;
 }
 
 function launchCustomPlan() {
@@ -3501,6 +3700,9 @@ function launchCustomPlan() {
   });
   DB.set('exercises', dbExercises);
 
+  // SAVE the plan as a reusable template (create or update)
+  saveCustomPlan(name, exs);
+
   // Build active workout
   state.activeWorkout = {
     id: Date.now().toString(), name, date: localDateStr(),
@@ -3520,12 +3722,198 @@ function launchCustomPlan() {
   // Reset builder
   customPlanState.name = '';
   customPlanState.exercises = [];
+  editingPlanId = null;
   const nameInput = document.getElementById('custom-plan-name');
   if (nameInput) nameInput.value = '';
 
   startTimer();
   switchPage('workout', document.querySelectorAll('.nav-btn')[1]);
-  showToast('✅ Séance "' + name + '" lancée !');
+  showToast('✅ Séance "' + name + '" lancée et sauvegardée !');
+}
+
+// ────────────────────────────────────────
+// SAVED CUSTOM PLANS
+// ────────────────────────────────────────
+function saveCustomPlan(name, exercises) {
+  const plans = DB.customPlans();
+  const now = Date.now();
+
+  // If we're editing an existing plan, update it
+  if (editingPlanId) {
+    const idx = plans.findIndex(p => p.id === editingPlanId);
+    if (idx !== -1) {
+      plans[idx].name = name;
+      plans[idx].exercises = exercises.map(_cleanExForSave);
+      plans[idx].lastUsed = now;
+      plans[idx].usageCount = (plans[idx].usageCount || 0) + 1;
+      DB.set('customPlans', plans);
+      return plans[idx].id;
+    }
+  }
+
+  // Otherwise: check if a plan with same name exists → update; else create new
+  const existing = plans.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    existing.exercises = exercises.map(_cleanExForSave);
+    existing.lastUsed = now;
+    existing.usageCount = (existing.usageCount || 0) + 1;
+    DB.set('customPlans', plans);
+    return existing.id;
+  }
+
+  // Create new plan
+  const newPlan = {
+    id: 'plan_' + now + '_' + Math.random().toString(36).substr(2, 5),
+    name,
+    exercises: exercises.map(_cleanExForSave),
+    createdAt: now,
+    lastUsed: now,
+    usageCount: 1,
+  };
+  plans.push(newPlan);
+  DB.set('customPlans', plans);
+  return newPlan.id;
+}
+
+function _cleanExForSave(ex) {
+  return {
+    name: ex.name,
+    muscleId: ex.muscleId,
+    type: ex.type,
+    sets: ex.sets,
+    reps: ex.reps,
+    rest: ex.rest,
+    dbId: ex.dbId || null,
+    isNew: !!ex.isNew,
+  };
+}
+
+function quickLaunchSavedPlan(planId) {
+  const plan = DB.customPlans().find(p => p.id === planId);
+  if (!plan) { showToast('Séance introuvable'); return; }
+
+  // Reset builder state with this plan
+  customPlanState.name = plan.name;
+  customPlanState.exercises = JSON.parse(JSON.stringify(plan.exercises));
+  editingPlanId = plan.id;
+
+  // Update usage stats + launch
+  launchCustomPlan();
+}
+
+function editSavedPlan(planId) {
+  const plan = DB.customPlans().find(p => p.id === planId);
+  if (!plan) return;
+
+  // Load into builder
+  customPlanState.name = plan.name;
+  customPlanState.exercises = JSON.parse(JSON.stringify(plan.exercises));
+  editingPlanId = plan.id;
+
+  // Switch to build tab
+  const buildBtn = document.getElementById('tab-btn-build');
+  switchSeanceTab('build', buildBtn);
+
+  // Update UI
+  const nameInput = document.getElementById('custom-plan-name');
+  if (nameInput) nameInput.value = plan.name;
+  const label = document.getElementById('builder-new-label');
+  if (label) label.textContent = `✏️ Modifier "${plan.name}"`;
+  renderCustomExList();
+
+  showToast('Séance chargée — modifie et relance');
+}
+
+function deleteSavedPlan(planId, event) {
+  if (event) event.stopPropagation();
+  const plan = DB.customPlans().find(p => p.id === planId);
+  if (!plan) return;
+  if (!confirm(`Supprimer la séance "${plan.name}" ?`)) return;
+  const plans = DB.customPlans().filter(p => p.id !== planId);
+  DB.set('customPlans', plans);
+  if (editingPlanId === planId) {
+    editingPlanId = null;
+    customPlanState.name = '';
+    customPlanState.exercises = [];
+    const nameInput = document.getElementById('custom-plan-name');
+    if (nameInput) nameInput.value = '';
+    const label = document.getElementById('builder-new-label');
+    if (label) label.textContent = 'Créer une nouvelle séance';
+    renderCustomExList();
+  }
+  renderSavedPlans();
+  showToast('Séance supprimée');
+}
+
+function cancelEditMode() {
+  editingPlanId = null;
+  customPlanState.name = '';
+  customPlanState.exercises = [];
+  const nameInput = document.getElementById('custom-plan-name');
+  if (nameInput) nameInput.value = '';
+  const label = document.getElementById('builder-new-label');
+  if (label) label.textContent = 'Créer une nouvelle séance';
+  renderCustomExList();
+}
+
+function renderSavedPlans() {
+  const plans = DB.customPlans().slice().sort((a, b) => (b.lastUsed || 0) - (a.lastUsed || 0));
+  const sections = [
+    { wrap: 'saved-plans-start', list: 'saved-plans-list-start', count: 'saved-plans-count-start' },
+    { wrap: 'saved-plans-build', list: 'saved-plans-list-build', count: 'saved-plans-count-build' },
+  ];
+
+  sections.forEach(s => {
+    const wrap = document.getElementById(s.wrap);
+    const listEl = document.getElementById(s.list);
+    const countEl = document.getElementById(s.count);
+    if (!wrap || !listEl) return;
+
+    if (!plans.length) { wrap.style.display = 'none'; return; }
+    wrap.style.display = '';
+    if (countEl) countEl.textContent = `${plans.length} séance${plans.length > 1 ? 's' : ''}`;
+
+    listEl.innerHTML = plans.map(p => _renderSavedPlanCard(p)).join('');
+  });
+}
+
+function _renderSavedPlanCard(plan) {
+  // Get unique muscle dots
+  const muscleSet = [...new Set(plan.exercises.map(e => e.muscleId))];
+  const muscleDots = muscleSet.slice(0, 6).map(mid => {
+    const m = MUSCLES.find(x => x.id === mid);
+    return m ? `<span class="saved-plan-muscle-dot" style="background:${m.color}22" title="${muscleName(mid)}">${m.emoji}</span>` : '';
+  }).join('');
+
+  // Estimate duration (rough): sets * (~45s + rest)
+  let totalSec = 0;
+  plan.exercises.forEach(ex => {
+    const sets = parseInt(ex.sets) || 3;
+    totalSec += sets * (45 + (ex.rest || 60));
+  });
+  const minEstim = Math.round(totalSec / 60);
+
+  const usage = plan.usageCount || 0;
+  const usageText = usage > 1 ? `${usage} fois` : (usage === 1 ? '1 fois' : 'jamais utilisée');
+
+  return `<div class="saved-plan-card" onclick="quickLaunchSavedPlan('${plan.id}')">
+    <div class="saved-plan-head">
+      <div class="saved-plan-name">${esc(plan.name)}</div>
+      <div class="saved-plan-actions" onclick="event.stopPropagation()">
+        <button class="saved-plan-act-btn" onclick="editSavedPlan('${plan.id}')" title="Modifier">✏️</button>
+        <button class="saved-plan-act-btn danger" onclick="deleteSavedPlan('${plan.id}',event)" title="Supprimer">🗑️</button>
+      </div>
+    </div>
+    <div class="saved-plan-muscles">${muscleDots}</div>
+    <div class="saved-plan-meta">
+      <span class="saved-plan-meta-chip">${plan.exercises.length} exercices</span>
+      <span class="saved-plan-meta-chip">~${minEstim} min</span>
+      <span class="saved-plan-meta-chip">Utilisée ${usageText}</span>
+    </div>
+    <button class="saved-plan-launch-btn" onclick="event.stopPropagation();quickLaunchSavedPlan('${plan.id}')">
+      ▶ Lancer cette séance
+    </button>
+  </div>`;
 }
 
 function startNewWorkout() {
@@ -4260,6 +4648,7 @@ function exportData() {
     exercises: DB.exercises(),
     trophies: DB.trophies(),
     prs: DB.prs(),
+    customPlans: DB.customPlans(),
     profile: DB.profile(),
     settings: DB.settings(),
   };
@@ -4267,7 +4656,7 @@ function exportData() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `gymtracker-backup-${localDateStr()}.json`;
+  a.download = `nextgym-backup-${localDateStr()}.json`;
   a.click();
   URL.revokeObjectURL(url);
   showToast(t('settings.export_done'));
@@ -4285,6 +4674,7 @@ function importData(input) {
       if (data.exercises) DB.set('exercises', data.exercises);
       if (data.trophies) DB.set('trophies', data.trophies);
       if (data.prs)      DB.set('prs', data.prs);
+      if (data.customPlans) DB.set('customPlans', data.customPlans);
       if (data.profile)  DB.set('profile', data.profile);
       if (data.settings) DB.set('settings', data.settings);
       showToast(t('settings.import_done'));
@@ -4299,7 +4689,7 @@ function importData(input) {
 
 function confirmReset() {
   if (confirm(t('settings.reset_confirm'))) {
-    ['workouts','weights','exercises','trophies','prs','profile','settings'].forEach(k =>
+    ['workouts','weights','exercises','trophies','prs','customPlans','profile','settings'].forEach(k =>
       localStorage.removeItem('gymtracker_' + k)
     );
     showToast(t('settings.reset_done'));
@@ -4425,7 +4815,7 @@ async function shareProfile() {
   const blob = await generateProfileImage();
   if (!blob) { showToast(t('profile.share_err')); return; }
 
-  const file = new File([blob], 'profil-gymtracker.png', { type: 'image/png' });
+  const file = new File([blob], 'profil-nextgym.png', { type: 'image/png' });
   if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: t('share.title') });
@@ -4434,7 +4824,7 @@ async function shareProfile() {
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'profil-gymtracker.png';
+  a.href = url; a.download = 'profil-nextgym.png';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   showToast(t('profile.card_dl'));
@@ -4491,7 +4881,7 @@ function generateProfileImage() {
     ctx.fillStyle = '#6ee7b7';
     ctx.font = 'bold 32px -apple-system, "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('GYM TRACKER PRO', W/2, 100);
+    ctx.fillText('NEXT GYM', W/2, 100);
 
     // Avatar circle
     ctx.beginPath();
@@ -4671,8 +5061,8 @@ const AutoSave = {
     }
     try {
       const h = await showSaveFilePicker({
-        suggestedName: 'gymtracker-data.json',
-        types: [{ description: 'GymTracker Backup', accept: { 'application/json': ['.json'] } }],
+        suggestedName: 'nextgym-data.json',
+        types: [{ description: 'Next Gym Backup', accept: { 'application/json': ['.json'] } }],
       });
       this.handle = h;
       await this._saveHandle(h);
@@ -4724,7 +5114,7 @@ const AutoSave = {
     try {
       const payload = {
         version: 2,
-        app: 'GymTracker Pro',
+        app: 'Next Gym',
         saved: new Date().toISOString(),
         workouts:  DB.workouts(),
         weights:   DB.weights(),
