@@ -773,6 +773,233 @@ textarea.input { resize: none; font-family: inherit; min-height: 80px; }
   color: var(--text-muted); margin-bottom: 10px;
 }
 
+/* ═══════════════════════════════════════════════════════
+   FEATURE: HEATMAP CALENDRIER ANNUEL
+   ═══════════════════════════════════════════════════════ */
+.heatmap-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; overflow: hidden;
+}
+.heatmap-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+}
+.heatmap-title-row { display: flex; align-items: baseline; gap: 8px; }
+.heatmap-year { font-size: 16px; font-weight: 800; }
+.heatmap-count { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.heatmap-nav { display: flex; gap: 4px; }
+.heatmap-nav-btn {
+  background: var(--surface2); border: 1px solid var(--border); width: 26px; height: 26px;
+  border-radius: 7px; cursor: pointer; color: var(--text); font-size: 12px;
+  display: flex; align-items: center; justify-content: center; transition: all .15s;
+}
+.heatmap-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.heatmap-scroll {
+  overflow-x: auto; overflow-y: hidden; padding-bottom: 8px;
+  scrollbar-width: thin; scrollbar-color: var(--surface3) transparent;
+}
+.heatmap-scroll::-webkit-scrollbar { height: 6px; }
+.heatmap-scroll::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+.heatmap-grid {
+  display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column;
+  grid-auto-columns: 13px; gap: 3px; padding-top: 16px; position: relative;
+}
+.heatmap-cell {
+  width: 13px; height: 13px; border-radius: 3px; background: var(--surface2);
+  border: 1px solid rgba(255,255,255,.025); cursor: pointer; transition: all .12s;
+}
+.heatmap-cell:hover { border-color: var(--accent); transform: scale(1.4); z-index: 2; position: relative; }
+.heatmap-cell.l1 { background: rgba(110,231,183,.18); }
+.heatmap-cell.l2 { background: rgba(110,231,183,.38); }
+.heatmap-cell.l3 { background: rgba(110,231,183,.62); }
+.heatmap-cell.l4 { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: var(--accent); }
+.heatmap-cell.today { box-shadow: 0 0 0 2px var(--accent2); }
+.heatmap-cell.future { opacity: .35; cursor: default; }
+.heatmap-cell.future:hover { transform: none; border-color: rgba(255,255,255,.025); }
+.heatmap-months {
+  display: flex; position: absolute; top: 0; left: 0; right: 0;
+  font-size: 9px; color: var(--text-muted); font-weight: 700; letter-spacing: .5px;
+}
+.heatmap-legend {
+  display: flex; align-items: center; gap: 6px; margin-top: 10px;
+  font-size: 10px; color: var(--text-muted); justify-content: flex-end;
+}
+.heatmap-legend-cells { display: flex; gap: 3px; }
+.heatmap-tooltip {
+  position: absolute; background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 11px; pointer-events: none;
+  z-index: 99; box-shadow: 0 4px 16px rgba(0,0,0,.5); white-space: nowrap;
+  opacity: 0; transition: opacity .12s; transform: translate(-50%, -110%);
+}
+.heatmap-tooltip.show { opacity: 1; }
+.heatmap-tooltip strong { color: var(--accent); }
+
+/* ═══════════════════════════════════════════════════════
+   FEATURE: QUÊTES QUOTIDIENNES
+   ═══════════════════════════════════════════════════════ */
+.quests-wrap {
+  background: linear-gradient(135deg, rgba(110,231,183,.06), rgba(56,189,248,.04));
+  border: 1px solid rgba(110,231,183,.18); border-radius: var(--radius);
+  padding: 14px; position: relative; overflow: hidden;
+}
+.quests-wrap::before {
+  content: ''; position: absolute; top: -20px; right: -20px;
+  width: 80px; height: 80px; background: radial-gradient(circle, var(--accent), transparent 70%);
+  opacity: .1; pointer-events: none;
+}
+.quests-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+}
+.quests-title { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.quests-reset { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+.quest-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 7px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+  transition: all .2s; position: relative;
+}
+.quest-item:last-child { margin-bottom: 0; }
+.quest-item.done {
+  background: linear-gradient(135deg, rgba(110,231,183,.12), rgba(56,189,248,.06));
+  border-color: rgba(110,231,183,.3);
+}
+.quest-item.done .quest-name { text-decoration: line-through; color: var(--text-muted); }
+.quest-icon {
+  width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center;
+  justify-content: center; font-size: 19px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--surface2), var(--surface3));
+}
+.quest-item.done .quest-icon {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+.quest-info { flex: 1; min-width: 0; }
+.quest-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+.quest-progress-text { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.quest-reward {
+  background: var(--surface2); padding: 2px 8px; border-radius: 20px;
+  font-size: 10px; font-weight: 800; color: var(--warning); white-space: nowrap;
+}
+.quest-item.done .quest-reward { color: var(--accent); background: rgba(110,231,183,.18); }
+.quest-progress-bar {
+  position: absolute; bottom: 0; left: 0; height: 2px; border-radius: 11px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width .4s ease;
+}
+
+/* ═══════════════════════════════════════════════════════
+   FEATURE: CHEAT MEAL TRACKER
+   ═══════════════════════════════════════════════════════ */
+.cheat-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; overflow: hidden; position: relative;
+}
+.cheat-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.cheat-title { font-size: 13px; font-weight: 800; flex: 1; }
+.cheat-burned-row {
+  background: linear-gradient(135deg, rgba(248,113,113,.08), rgba(251,191,36,.04));
+  border: 1px solid rgba(248,113,113,.15); border-radius: 12px;
+  padding: 12px; margin-bottom: 14px; text-align: center;
+}
+.cheat-burned-num { font-size: 28px; font-weight: 900; color: var(--warning); }
+.cheat-burned-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+.cheat-meals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cheat-meal {
+  background: var(--surface2); border-radius: 10px; padding: 10px 6px;
+  text-align: center; transition: transform .15s;
+}
+.cheat-meal-emoji { font-size: 26px; line-height: 1; margin-bottom: 4px; }
+.cheat-meal-count {
+  font-size: 18px; font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  line-height: 1;
+}
+.cheat-meal-name { font-size: 9px; color: var(--text-muted); font-weight: 600; margin-top: 2px; text-transform: uppercase; letter-spacing: .3px; }
+.cheat-quote {
+  font-size: 11px; color: var(--text-muted); font-style: italic; text-align: center;
+  margin-top: 12px; padding: 0 8px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   FEATURE: MODE MÉDITATION
+   ═══════════════════════════════════════════════════════ */
+.medit-overlay {
+  position: fixed; inset: 0; z-index: 400;
+  background: radial-gradient(circle at center, #1a1a2e, #0a0a14);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; padding: 30px; text-align: center;
+}
+.medit-overlay.open { display: flex; animation: fadeIn .4s ease; }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+.medit-skip {
+  position: absolute; top: 22px; right: 22px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+  color: var(--text); cursor: pointer; padding: 8px 16px; border-radius: 22px;
+  font-size: 12px; font-weight: 700;
+}
+.medit-skip:hover { background: rgba(255,255,255,.14); }
+.medit-stage { font-size: 11px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.medit-title { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+.medit-subtitle { font-size: 13px; color: var(--text-soft); margin-bottom: 36px; }
+.medit-breath {
+  width: 220px; height: 220px; border-radius: 50%; margin: 0 auto 36px;
+  background: radial-gradient(circle, rgba(110,231,183,.3), rgba(56,189,248,.05) 70%);
+  border: 2px solid rgba(110,231,183,.4);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 4s ease-in-out;
+  position: relative;
+}
+.medit-breath.inhale { transform: scale(1.45); }
+.medit-breath.exhale { transform: scale(.85); }
+.medit-breath-label {
+  font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: 1px;
+}
+.medit-progress {
+  width: 100%; max-width: 280px; height: 4px; background: rgba(255,255,255,.08);
+  border-radius: 2px; overflow: hidden; margin-bottom: 18px;
+}
+.medit-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+  width: 0%; transition: width 1s linear;
+}
+.medit-timer { font-size: 13px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; }
+.medit-stretches {
+  margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.06);
+  width: 100%; max-width: 340px;
+}
+.medit-stretch-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 6px;
+  background: rgba(255,255,255,.04); border-radius: 10px; text-align: left;
+}
+.medit-stretch-emoji { font-size: 18px; flex-shrink: 0; }
+.medit-stretch-name { font-size: 12px; font-weight: 600; }
+.medit-stretch-time { margin-left: auto; font-size: 10px; color: var(--text-muted); font-weight: 700; }
+
+/* ═══════════════════════════════════════════════════════
+   FEATURE: PWA INSTALL PROMPT
+   ═══════════════════════════════════════════════════════ */
+.install-banner {
+  position: fixed; bottom: calc(var(--nav-h) + 12px); left: 12px; right: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #0d0d14; padding: 12px 14px; border-radius: 14px; z-index: 90;
+  display: none; align-items: center; gap: 12px;
+  box-shadow: 0 8px 28px rgba(110,231,183,.45);
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp { from { transform: translateY(120%) } to { transform: translateY(0) } }
+.install-banner.show { display: flex; }
+.install-banner-icon { font-size: 28px; flex-shrink: 0; }
+.install-banner-text { flex: 1; }
+.install-banner-title { font-size: 13px; font-weight: 900; line-height: 1.2; }
+.install-banner-sub { font-size: 11px; opacity: .8; margin-top: 1px; }
+.install-banner-btn {
+  background: #0d0d14; color: var(--accent); border: none;
+  padding: 7px 14px; border-radius: 22px; font-weight: 800; font-size: 12px;
+  cursor: pointer; white-space: nowrap;
+}
+.install-banner-close {
+  background: rgba(0,0,0,.15); border: none; color: #0d0d14;
+  width: 26px; height: 26px; border-radius: 50%; font-size: 14px; cursor: pointer; flex-shrink: 0;
+}
+
 /* ─── SAVED CUSTOM PLANS ─── */
 .saved-plan-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -1296,6 +1523,65 @@ body.light .set-input, body.light .set-check { background: var(--surface2); }
     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:20px;height:20px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
     <span data-i18n="dash.new_session">Nouvelle séance</span>
   </button>
+
+  <!-- ⚡ Daily quests -->
+  <div style="margin-top:24px">
+    <div class="quests-wrap" id="quests-wrap">
+      <div class="quests-header">
+        <div class="quests-title">⚡ QUÊTES DU JOUR</div>
+        <div class="quests-reset" id="quests-reset"></div>
+      </div>
+      <div id="quests-list"></div>
+    </div>
+  </div>
+
+  <!-- 🔥 Cheat meal tracker -->
+  <div style="margin-top:18px">
+    <div class="cheat-wrap" id="cheat-wrap">
+      <div class="cheat-header">
+        <span style="font-size:18px">🍕</span>
+        <div class="cheat-title">CHEAT MEAL EARNED CETTE SEMAINE</div>
+      </div>
+      <div class="cheat-burned-row">
+        <div class="cheat-burned-num" id="cheat-burned">0</div>
+        <div class="cheat-burned-lbl">kcal brûlées cette semaine</div>
+      </div>
+      <div class="cheat-meals-grid" id="cheat-meals-grid"></div>
+      <div class="cheat-quote" id="cheat-quote"></div>
+    </div>
+  </div>
+
+  <!-- 📅 Annual heatmap -->
+  <div style="margin-top:18px">
+    <div class="heatmap-wrap">
+      <div class="heatmap-header">
+        <div class="heatmap-title-row">
+          <div class="heatmap-year" id="heatmap-year"></div>
+          <div class="heatmap-count" id="heatmap-count"></div>
+        </div>
+        <div class="heatmap-nav">
+          <button class="heatmap-nav-btn" onclick="heatmapPrev()">‹</button>
+          <button class="heatmap-nav-btn" onclick="heatmapNext()">›</button>
+        </div>
+      </div>
+      <div class="heatmap-scroll">
+        <div class="heatmap-grid" id="heatmap-grid">
+          <div class="heatmap-months" id="heatmap-months"></div>
+        </div>
+      </div>
+      <div class="heatmap-legend">
+        <span>Moins</span>
+        <div class="heatmap-legend-cells">
+          <div class="heatmap-cell"></div>
+          <div class="heatmap-cell l1"></div>
+          <div class="heatmap-cell l2"></div>
+          <div class="heatmap-cell l3"></div>
+          <div class="heatmap-cell l4"></div>
+        </div>
+        <span>Plus</span>
+      </div>
+    </div>
+  </div>
 
   <div style="margin-top:24px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -3200,6 +3486,11 @@ function renderDashboard() {
     ? t('dash.streak', { n: streak })
     : t('dash.no_streak');
 
+  // Daily quests + cheat meals + heatmap
+  if (typeof renderQuests === 'function') renderQuests();
+  if (typeof renderCheatMeals === 'function') renderCheatMeals();
+  if (typeof renderHeatmap === 'function') renderHeatmap();
+
   // Trophies grid
   const earnedIds = getEarnedTrophyIds();
   const grid = document.getElementById('trophies-grid');
@@ -4060,6 +4351,7 @@ function finishWorkout() {
   const levelUp = checkLevelUp(prevWorkoutCount);
 
   clearInterval(state.timerInterval);
+  const finishedWorkout = w; // keep reference for meditation
   state.activeWorkout = null;
   state.timerInterval = null;
   state.timerStart = null;
@@ -4070,6 +4362,12 @@ function finishWorkout() {
   } else {
     showToast(t('workout.saved'));
   }
+
+  // Update daily quest progress
+  if (typeof checkQuestProgress === 'function') checkQuestProgress(finishedWorkout, newPRs);
+
+  // Trigger meditation/recovery overlay
+  setTimeout(() => { if (typeof meditOpen === 'function') meditOpen(finishedWorkout); }, 1200);
 }
 
 function cancelWorkout() {
@@ -5176,6 +5474,460 @@ const AutoSave = {
   },
 };
 
+// ════════════════════════════════════════════════════════════
+// FEATURE 1: HEATMAP CALENDRIER ANNUEL
+// ════════════════════════════════════════════════════════════
+const heatmapState = { year: new Date().getFullYear() };
+
+function renderHeatmap() {
+  const grid = document.getElementById('heatmap-grid');
+  const monthsEl = document.getElementById('heatmap-months');
+  const yearEl = document.getElementById('heatmap-year');
+  const countEl = document.getElementById('heatmap-count');
+  if (!grid) return;
+
+  const year = heatmapState.year;
+  yearEl.textContent = year;
+
+  // Get all workouts of the year, compute volume per date
+  const volumeByDate = {};
+  let totalSessions = 0;
+  DB.workouts().forEach(w => {
+    const d = w.date.split('T')[0];
+    if (!d.startsWith(year + '-')) return;
+    let vol = 0;
+    w.exercises.forEach(e => e.sets.filter(s => s.done).forEach(s => {
+      vol += (parseFloat(s.weight) || 0) * (parseFloat(s.reps) || 0);
+    }));
+    volumeByDate[d] = (volumeByDate[d] || 0) + Math.max(vol, 1); // at least 1 if a workout was logged
+    totalSessions++;
+  });
+  countEl.textContent = `· ${totalSessions} séance${totalSessions > 1 ? 's' : ''}`;
+
+  // Find max volume to scale levels
+  const volumes = Object.values(volumeByDate).filter(v => v > 0);
+  const maxVol = volumes.length ? Math.max(...volumes) : 1;
+
+  // Build cells: 1 jan → 31 dec, starts on Mon (first column may have empty top cells)
+  const firstDay = new Date(year, 0, 1);
+  const lastDay = new Date(year, 11, 31);
+  const todayStr = localDateStr();
+
+  // Day of week (Mon=0…Sun=6) of Jan 1
+  const startDow = (firstDay.getDay() + 6) % 7;
+
+  // Clear and re-build
+  grid.innerHTML = '<div class="heatmap-months" id="heatmap-months"></div>';
+  const newMonthsEl = grid.querySelector('.heatmap-months');
+
+  // Empty leading cells
+  for (let i = 0; i < startDow; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'heatmap-cell';
+    cell.style.visibility = 'hidden';
+    grid.appendChild(cell);
+  }
+
+  // Track column→month for header labels
+  let curDate = new Date(firstDay);
+  let colIdx = 0;
+  let lastMonth = -1;
+  const monthLabels = [];
+
+  while (curDate <= lastDay) {
+    const ds = localDateStr(curDate);
+    const vol = volumeByDate[ds] || 0;
+    let level = 0;
+    if (vol > 0) {
+      const ratio = vol / maxVol;
+      level = ratio > 0.75 ? 4 : ratio > 0.5 ? 3 : ratio > 0.2 ? 2 : 1;
+    }
+    const isFuture = curDate > new Date();
+    const isToday = ds === todayStr;
+    const cell = document.createElement('div');
+    cell.className = 'heatmap-cell' + (level ? ' l' + level : '') + (isFuture ? ' future' : '') + (isToday ? ' today' : '');
+    cell.dataset.date = ds;
+    cell.dataset.vol = vol;
+    cell.title = `${formatDate(ds)} — ${vol ? Math.round(vol) + ' kg de volume' : 'aucune séance'}`;
+    cell.addEventListener('click', () => heatmapCellClick(ds, vol));
+    grid.appendChild(cell);
+
+    // Track new month (for column → month mapping)
+    const day = curDate.getDate();
+    if (day === 1 || (curDate.getTime() === firstDay.getTime())) {
+      const month = curDate.getMonth();
+      if (month !== lastMonth) {
+        // Use the actual column position
+        const totalCellPos = startDow + Math.floor((curDate - firstDay) / (24*3600*1000));
+        const col = Math.floor(totalCellPos / 7);
+        monthLabels.push({ col, name: ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'][month] });
+        lastMonth = month;
+      }
+    }
+
+    curDate.setDate(curDate.getDate() + 1);
+  }
+
+  // Month labels positioned by column
+  newMonthsEl.innerHTML = monthLabels.map(m =>
+    `<span style="position:absolute;left:${m.col * 16}px">${m.name}</span>`
+  ).join('');
+}
+
+function heatmapPrev() {
+  heatmapState.year--;
+  renderHeatmap();
+}
+function heatmapNext() {
+  if (heatmapState.year < new Date().getFullYear()) {
+    heatmapState.year++;
+    renderHeatmap();
+  }
+}
+function heatmapCellClick(ds, vol) {
+  if (vol > 0) {
+    showToast(`📅 ${formatDate(ds)} — ${Math.round(vol)} kg de volume`);
+  } else {
+    showToast(`💤 ${formatDate(ds)} — aucune séance`);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// FEATURE 2: QUÊTES QUOTIDIENNES
+// ════════════════════════════════════════════════════════════
+const QUEST_POOL = [
+  { id: 'q_session',     emoji: '🏋️', name: 'Fais une séance aujourd\'hui', reward: '+25 XP',
+    check: () => _todayWorkouts().length >= 1 },
+  { id: 'q_volume_1k',   emoji: '💪', name: 'Atteins 1 000 kg de volume', reward: '+30 XP',
+    check: () => _todayVolume() >= 1000 },
+  { id: 'q_volume_3k',   emoji: '🔥', name: 'Atteins 3 000 kg de volume', reward: '+50 XP',
+    check: () => _todayVolume() >= 3000 },
+  { id: 'q_long_session', emoji: '⏱️', name: 'Séance de plus de 30 minutes', reward: '+30 XP',
+    check: () => _todayWorkouts().some(w => (w.durationMs || 0) >= 30 * 60000) },
+  { id: 'q_3_exercises', emoji: '🎯', name: 'Au moins 3 exercices différents', reward: '+25 XP',
+    check: () => _todayWorkouts().some(w => w.exercises.length >= 3) },
+  { id: 'q_neglected',   emoji: '🧠', name: 'Travaille un muscle négligé (>7j)', reward: '+40 XP',
+    check: () => _hitNeglectedMuscle() },
+  { id: 'q_pr',          emoji: '🏆', name: 'Bat un record personnel', reward: '+60 XP',
+    check: () => _todayHasPR() },
+  { id: 'q_2_muscles',   emoji: '🦾', name: 'Travaille 2 groupes musculaires', reward: '+30 XP',
+    check: () => { const ms = new Set(); _todayWorkouts().forEach(w => w.exercises.forEach(e => ms.add(e.muscleId))); return ms.size >= 2; } },
+  { id: 'q_50_reps',     emoji: '🔢', name: 'Fais au moins 50 reps totales', reward: '+20 XP',
+    check: () => { let r = 0; _todayWorkouts().forEach(w => w.exercises.forEach(e => e.sets.filter(s => s.done).forEach(s => r += parseInt(s.reps) || 0))); return r >= 50; } },
+  { id: 'q_streak',      emoji: '⚡', name: 'Maintiens ta série (séance hier+aujourd\'hui)', reward: '+45 XP',
+    check: () => { const ws = DB.workouts(); const today = localDateStr(); const yest = localDateStr(new Date(Date.now() - 86400000)); return ws.some(w => w.date.startsWith(today)) && ws.some(w => w.date.startsWith(yest)); } },
+];
+
+function _todayWorkouts() {
+  const today = localDateStr();
+  return DB.workouts().filter(w => w.date.startsWith(today));
+}
+function _todayVolume() {
+  let v = 0;
+  _todayWorkouts().forEach(w => w.exercises.forEach(e => e.sets.filter(s => s.done).forEach(s => {
+    v += (parseFloat(s.weight) || 0) * (parseFloat(s.reps) || 0);
+  })));
+  return v;
+}
+function _hitNeglectedMuscle() {
+  const todays = _todayWorkouts();
+  if (!todays.length) return false;
+  const todayMuscles = new Set();
+  todays.forEach(w => w.exercises.forEach(e => todayMuscles.add(e.muscleId)));
+  const weekAgo = Date.now() - 7 * 86400000;
+  const recentMuscles = new Set();
+  DB.workouts().forEach(w => {
+    const t = new Date(w.date).getTime();
+    if (t < weekAgo) return;
+    if (t >= new Date(localDateStr()).getTime()) return;
+    w.exercises.forEach(e => recentMuscles.add(e.muscleId));
+  });
+  return [...todayMuscles].some(m => !recentMuscles.has(m));
+}
+function _todayHasPR() {
+  const today = localDateStr();
+  return DB.prs().some(pr => pr.date.startsWith(today));
+}
+
+function _todaysQuests() {
+  const today = localDateStr();
+  let stored = DB.get('dailyQuests', null);
+  if (!stored || stored.date !== today) {
+    // Pick 3 random quests for today
+    const pool = [...QUEST_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+    stored = { date: today, questIds: pool.map(q => q.id), claimed: [] };
+    DB.set('dailyQuests', stored);
+  }
+  return stored;
+}
+
+function renderQuests() {
+  const stored = _todaysQuests();
+  const listEl = document.getElementById('quests-list');
+  const resetEl = document.getElementById('quests-reset');
+  if (!listEl) return;
+
+  // Time until midnight
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  const hLeft = Math.floor((midnight - now) / 3600000);
+  const mLeft = Math.floor(((midnight - now) % 3600000) / 60000);
+  resetEl.textContent = `Reset dans ${hLeft}h${mLeft.toString().padStart(2, '0')}`;
+
+  listEl.innerHTML = stored.questIds.map(qid => {
+    const q = QUEST_POOL.find(x => x.id === qid);
+    if (!q) return '';
+    const done = q.check();
+    return `<div class="quest-item ${done ? 'done' : ''}">
+      <div class="quest-icon">${done ? '✓' : q.emoji}</div>
+      <div class="quest-info">
+        <div class="quest-name">${esc(q.name)}</div>
+        <div class="quest-progress-text">${done ? '✨ Complétée !' : 'En cours…'}</div>
+      </div>
+      <div class="quest-reward">${q.reward}</div>
+    </div>`;
+  }).join('');
+}
+
+function checkQuestProgress(workout, newPRs) {
+  // Called after a workout — re-render quests
+  setTimeout(() => {
+    const stored = _todaysQuests();
+    const justCompleted = [];
+    stored.questIds.forEach(qid => {
+      const q = QUEST_POOL.find(x => x.id === qid);
+      if (q && q.check() && !stored.claimed.includes(qid)) {
+        stored.claimed.push(qid);
+        justCompleted.push(q);
+      }
+    });
+    if (justCompleted.length) {
+      DB.set('dailyQuests', stored);
+      setTimeout(() => {
+        justCompleted.forEach((q, i) => setTimeout(() => showToast(`✨ Quête : ${q.name} ${q.reward}`), i * 1500));
+      }, 1500);
+    }
+    renderQuests();
+  }, 400);
+}
+
+// ════════════════════════════════════════════════════════════
+// FEATURE 3: CHEAT MEAL TRACKER
+// ════════════════════════════════════════════════════════════
+const CHEAT_MEALS = [
+  { emoji: '🍕', name: 'Pizza', kcal: 285 },        // per slice
+  { emoji: '🍔', name: 'Burger', kcal: 540 },
+  { emoji: '🍦', name: 'Glace', kcal: 270 },        // per scoop
+  { emoji: '🍩', name: 'Donut', kcal: 195 },
+  { emoji: '🥐', name: 'Croissant', kcal: 230 },
+  { emoji: '🍪', name: 'Cookie', kcal: 150 },
+  { emoji: '🍫', name: 'Choco', kcal: 220 },        // per bar
+  { emoji: '🍟', name: 'Frites', kcal: 365 },
+];
+
+function _kcalBurnedThisWeek() {
+  const weekStart = new Date();
+  weekStart.setDate(weekStart.getDate() - weekStart.getDay() + (weekStart.getDay() === 0 ? -6 : 1));
+  weekStart.setHours(0, 0, 0, 0);
+  let kcal = 0;
+  DB.workouts().filter(w => new Date(w.date) >= weekStart).forEach(w => {
+    // Estimate: ~7 kcal/min for moderate strength training, +1 kcal per 10kg of volume
+    const minutes = (w.durationMs || 0) / 60000;
+    let baseKcal = minutes * 7;
+    let volume = 0;
+    w.exercises.forEach(e => e.sets.filter(s => s.done).forEach(s => {
+      volume += (parseFloat(s.weight) || 0) * (parseFloat(s.reps) || 0);
+    }));
+    baseKcal += volume * 0.04; // light volume bonus
+    kcal += Math.max(baseKcal, 30); // min 30 kcal per workout
+  });
+  return Math.round(kcal);
+}
+
+function renderCheatMeals() {
+  const burnedEl = document.getElementById('cheat-burned');
+  const gridEl = document.getElementById('cheat-meals-grid');
+  const quoteEl = document.getElementById('cheat-quote');
+  if (!gridEl) return;
+
+  const kcal = _kcalBurnedThisWeek();
+  burnedEl.textContent = kcal.toLocaleString('fr-FR');
+
+  // Show 4 meals (random 4 from pool, but stable based on week number)
+  const week = Math.floor(Date.now() / (7 * 86400000));
+  const seed = week % CHEAT_MEALS.length;
+  const meals = [
+    CHEAT_MEALS[seed],
+    CHEAT_MEALS[(seed + 2) % CHEAT_MEALS.length],
+    CHEAT_MEALS[(seed + 4) % CHEAT_MEALS.length],
+    CHEAT_MEALS[(seed + 6) % CHEAT_MEALS.length],
+  ];
+
+  gridEl.innerHTML = meals.map(m => {
+    const count = Math.floor(kcal / m.kcal);
+    return `<div class="cheat-meal">
+      <div class="cheat-meal-emoji">${m.emoji}</div>
+      <div class="cheat-meal-count">${count}</div>
+      <div class="cheat-meal-name">${m.name}</div>
+    </div>`;
+  }).join('');
+
+  // Motivational quote based on kcal
+  let quote = '';
+  if (kcal === 0) quote = 'Démarre ta semaine pour mériter ton cheat ! 💪';
+  else if (kcal < 500) quote = 'Bon début — encore une séance pour gagner un burger 🍔';
+  else if (kcal < 1500) quote = 'Tu as bien bossé ! Pizza party autorisée 🍕';
+  else if (kcal < 3000) quote = 'Beast mode 🔥 — tu as mérité ton cheat day complet';
+  else quote = '👑 Roi du gainz — tu peux tout te permettre cette semaine';
+  quoteEl.textContent = quote;
+}
+
+// ════════════════════════════════════════════════════════════
+// FEATURE 4: MODE MÉDITATION POST-SÉANCE
+// ════════════════════════════════════════════════════════════
+const meditState = { interval: null, breathTimeout: null, totalSec: 180, elapsed: 0 };
+
+const STRETCH_MAP = {
+  chest:     [{ emoji: '🧎', name: 'Étirement pectoraux au mur', time: '30s' }, { emoji: '🤸', name: 'Ouverture cage thoracique', time: '20s' }],
+  back:      [{ emoji: '🧘', name: 'Chat-vache', time: '30s' }, { emoji: '🙏', name: 'Posture de l\'enfant', time: '40s' }],
+  shoulders: [{ emoji: '💪', name: 'Étirement deltoïde croisé', time: '20s/côté' }, { emoji: '🤲', name: 'Doorway stretch', time: '30s' }],
+  biceps:    [{ emoji: '🤲', name: 'Étirement biceps debout', time: '20s/bras' }],
+  triceps:   [{ emoji: '🦾', name: 'Triceps derrière la tête', time: '20s/bras' }],
+  legs:      [{ emoji: '🦵', name: 'Étirement quadriceps debout', time: '30s/jambe' }, { emoji: '🤸', name: 'Étirement ischio assis', time: '30s/jambe' }],
+  glutes:    [{ emoji: '🍑', name: 'Pigeon assis', time: '30s/côté' }],
+  abs:       [{ emoji: '🐍', name: 'Posture du cobra', time: '30s' }],
+  calves:    [{ emoji: '🦶', name: 'Mollets au mur', time: '30s/jambe' }],
+  cardio:    [{ emoji: '🌬️', name: 'Respiration profonde', time: '1 min' }],
+};
+
+function meditOpen(workout) {
+  // Build stretches based on muscles worked
+  const musclesUsed = new Set();
+  if (workout && workout.exercises) {
+    workout.exercises.forEach(e => musclesUsed.add(e.muscleId));
+  }
+  const stretches = [];
+  musclesUsed.forEach(m => {
+    if (STRETCH_MAP[m]) stretches.push(...STRETCH_MAP[m]);
+  });
+  // Default fallback
+  if (!stretches.length) stretches.push({ emoji: '🧘', name: 'Posture de l\'enfant', time: '40s' });
+
+  const stretchesEl = document.getElementById('medit-stretches');
+  if (stretches.length) {
+    stretchesEl.innerHTML = `<div class="medit-stage" style="margin-bottom:10px">ÉTIREMENTS RECOMMANDÉS</div>` +
+      stretches.slice(0, 4).map(s => `<div class="medit-stretch-row">
+        <span class="medit-stretch-emoji">${s.emoji}</span>
+        <span class="medit-stretch-name">${esc(s.name)}</span>
+        <span class="medit-stretch-time">${s.time}</span>
+      </div>`).join('');
+  }
+
+  // Show overlay
+  document.getElementById('medit-overlay').classList.add('open');
+
+  // Start the 3-minute timer + breathing
+  meditState.elapsed = 0;
+  meditState.totalSec = 180;
+
+  // Breathing cycle: inhale 4s, hold 2s, exhale 6s (12s loop)
+  const breathEl = document.getElementById('medit-breath');
+  const breathLbl = document.getElementById('medit-breath-label');
+  const phases = [
+    { cls: 'inhale', label: 'Inspire', dur: 4000 },
+    { cls: '', label: 'Retiens', dur: 2000 },
+    { cls: 'exhale', label: 'Expire', dur: 6000 },
+  ];
+  let phaseIdx = 0;
+  function nextBreath() {
+    const p = phases[phaseIdx];
+    breathEl.className = 'medit-breath ' + p.cls;
+    breathLbl.textContent = p.label;
+    meditState.breathTimeout = setTimeout(() => {
+      phaseIdx = (phaseIdx + 1) % phases.length;
+      nextBreath();
+    }, p.dur);
+  }
+  nextBreath();
+
+  // Timer
+  meditState.interval = setInterval(() => {
+    meditState.elapsed++;
+    const remain = meditState.totalSec - meditState.elapsed;
+    const m = Math.floor(remain / 60);
+    const s = remain % 60;
+    document.getElementById('medit-timer').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    document.getElementById('medit-progress-fill').style.width = (meditState.elapsed / meditState.totalSec * 100) + '%';
+    if (remain <= 0) {
+      meditClose();
+      showToast('✨ Excellente récupération !');
+    }
+  }, 1000);
+}
+
+function meditClose() {
+  document.getElementById('medit-overlay').classList.remove('open');
+  if (meditState.interval) { clearInterval(meditState.interval); meditState.interval = null; }
+  if (meditState.breathTimeout) { clearTimeout(meditState.breathTimeout); meditState.breathTimeout = null; }
+  document.getElementById('medit-breath').className = 'medit-breath';
+}
+
+// ════════════════════════════════════════════════════════════
+// FEATURE 5: PWA INSTALL (lock-screen / home-screen widget)
+// ════════════════════════════════════════════════════════════
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  // Show banner if not dismissed before
+  if (!localStorage.getItem('nextgym_install_dismissed') && !_isStandalone()) {
+    setTimeout(() => document.getElementById('install-banner').classList.add('show'), 2500);
+  }
+});
+window.addEventListener('appinstalled', () => {
+  dismissInstallBanner();
+  showToast('🎉 Next Gym installé !');
+});
+
+function _isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches ||
+         window.navigator.standalone === true;
+}
+
+async function triggerInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      showToast('✅ Installation en cours…');
+    }
+    deferredInstallPrompt = null;
+    dismissInstallBanner();
+  } else {
+    // iOS Safari has no install prompt — show instructions
+    showToast('📲 Ouvre le menu Partage puis "Sur l\'écran d\'accueil"', 6000);
+  }
+}
+
+function dismissInstallBanner() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('nextgym_install_dismissed', '1');
+}
+
+// On iOS, no beforeinstallprompt event — show banner anyway after a few uses
+function _checkIOSInstallPrompt() {
+  if (_isStandalone()) return;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (!isIOS) return;
+  if (localStorage.getItem('nextgym_install_dismissed')) return;
+  // Show after user has at least 1 workout
+  if (DB.workouts().length >= 1) {
+    setTimeout(() => document.getElementById('install-banner').classList.add('show'), 4000);
+  }
+}
+
 // ────────────────────────────────────────
 // INIT
 // ────────────────────────────────────────
@@ -5198,6 +5950,9 @@ const AutoSave = {
 
   // Auto-save
   AutoSave.init();
+
+  // PWA iOS check
+  _checkIOSInstallPrompt();
 })();
 
 // ─── COACH AI ───────────────────────────────────────────────────────────────
@@ -6007,5 +6762,66 @@ function startCoachWorkout(planKey) {
   <div class="ex-drag-handle"></div>
   <div class="ex-scroll" id="ex-sheet-body"></div>
 </div>
+
+<!-- ═══ Meditation post-workout overlay ═══ -->
+<div id="medit-overlay" class="medit-overlay">
+  <button class="medit-skip" onclick="meditClose()">Passer ✕</button>
+  <div class="medit-stage" id="medit-stage">SESSION TERMINÉE</div>
+  <div class="medit-title" id="medit-title">Récupération</div>
+  <div class="medit-subtitle" id="medit-subtitle">Prends 3 minutes pour bien finir 🧘</div>
+
+  <div class="medit-breath" id="medit-breath">
+    <span class="medit-breath-label" id="medit-breath-label">Prêt ?</span>
+  </div>
+
+  <div class="medit-progress">
+    <div class="medit-progress-fill" id="medit-progress-fill"></div>
+  </div>
+  <div class="medit-timer" id="medit-timer">3:00</div>
+
+  <div class="medit-stretches" id="medit-stretches"></div>
+</div>
+
+<!-- ═══ PWA install banner ═══ -->
+<div id="install-banner" class="install-banner">
+  <span class="install-banner-icon">📲</span>
+  <div class="install-banner-text">
+    <div class="install-banner-title">Installer Next Gym</div>
+    <div class="install-banner-sub">Ajoute l'app à ton écran d'accueil</div>
+  </div>
+  <button class="install-banner-btn" onclick="triggerInstall()">Installer</button>
+  <button class="install-banner-close" onclick="dismissInstallBanner()">✕</button>
+</div>
+
+<!-- ═══ Web App Manifest (inline) ═══ -->
+<link rel="manifest" id="pwa-manifest">
+<script>
+(function () {
+  const icon192 = 'data:image/svg+xml;base64,' + btoa(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+    '<rect width="192" height="192" rx="40" fill="#0d0d14"/>' +
+    '<text x="96" y="135" font-size="120" text-anchor="middle">🏋️</text></svg>'
+  );
+  const icon512 = 'data:image/svg+xml;base64,' + btoa(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+    '<rect width="512" height="512" rx="106" fill="#0d0d14"/>' +
+    '<text x="256" y="370" font-size="320" text-anchor="middle">🏋️</text></svg>'
+  );
+  const manifest = {
+    name: 'Next Gym — Track. Train. Transform.',
+    short_name: 'Next Gym',
+    description: 'L\'app moderne pour suivre tes entraînements avec un coach IA intégré.',
+    start_url: '.', scope: '.', display: 'standalone', orientation: 'portrait',
+    background_color: '#0d0d14', theme_color: '#0d0d14',
+    icons: [
+      { src: icon192, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+      { src: icon512, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+    ],
+    categories: ['fitness', 'health', 'sports'],
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+})();
+</script>
 </body>
 </html>
